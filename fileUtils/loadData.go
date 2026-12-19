@@ -8,6 +8,9 @@ import (
 	"os"
 )
 
+/*
+This function reads the images provided in files such as train-images-idx3-ubyte and t10k-images-idx3-ubyte. standard neural network datasets
+*/
 func ReadImages(filePath string) [][]int {
 	f, err := os.OpenFile(filePath, os.O_RDONLY, os.ModeTemporary)
 	if err != nil {

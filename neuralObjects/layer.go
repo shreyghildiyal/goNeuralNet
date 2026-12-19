@@ -1,6 +1,7 @@
 package neuralObjects
 
 import (
+	"fmt"
 	"math/rand"
 
 	"github.com/shreyghildiyal/goNeuralNet/activation"
@@ -21,6 +22,10 @@ type NeuralLayer struct {
 	currentWeightErrors [][]float64 // Shape: [nodes][prevNodes] (Must match weights!)
 	currentBiasErrors   []float64   // Shape: [nodes]     (Must match biases!)
 
+}
+
+func (nl *NeuralLayer) PrintBiases() {
+	fmt.Println("Biases", nl.biases)
 }
 
 func (nl *NeuralLayer) ApplyAndResetGradients(batchSize float64, rate float64) {
@@ -60,6 +65,7 @@ func (nl *NeuralLayer) BackPropagate(incomingErrors []float64, prevLayer *Neural
 	for i := 0; i < numNodes; i++ {
 		z := nl.lastUnactivatedOutputs[i]
 		a := nl.lastOutputs[i]
+		// fmt.Println("incoming errors", len(incomingErrors), "nl weights", numNodes)
 		nodeDeltas[i] = incomingErrors[i] * activation.Derivative(nl.activationFunction, z, a)
 	}
 
@@ -99,7 +105,7 @@ func NewNeuralLayer(nodeCount int, prevLayerNodeCount int, activationFunction ac
 		layer.cumulativeWeightErrors[i] = make([]float64, prevLayerNodeCount)
 		layer.currentWeightErrors[i] = make([]float64, prevLayerNodeCount)
 		for j := 0; j < prevLayerNodeCount; j++ {
-			layer.weights[i][j] = rand.Float64()
+			layer.weights[i][j] = rand.Float64()*0.1 - 0.05
 		}
 		layer.biases[i] = rand.Float64()
 		// layer.nodes = append(layer.nodes, NewNode(prevLayerNodeCount))

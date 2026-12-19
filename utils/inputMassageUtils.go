@@ -1,7 +1,5 @@
 package utils
 
-import "fmt"
-
 func NormalizeLabels(labels []int, numLabels int) [][]float64 {
 	labelArr := make([][]float64, len(labels))
 	for index, label := range labels {
@@ -52,6 +50,8 @@ func (normalizer *ImageNormalizer) NormalizeImages(images [][]int) [][]float64 {
 }
 
 func (normalizer *ImageNormalizer) normalizedVal(val int) float64 {
-	fmt.Printf("MinVal: %.2f, TargetMin: %.2f,  InputRange: %.2f, targetRange: %.2f, val: %d\n", normalizer.inputMin, normalizer.targetMin, normalizer.inputRange, normalizer.targetRange, val)
-	return normalizer.targetMin + (normalizer.targetRange)*(float64(val)-normalizer.inputMin)/(normalizer.inputRange)
+
+	out := normalizer.targetMin + (normalizer.targetRange)*(float64(val)-normalizer.inputMin)/(normalizer.inputRange)
+	// fmt.Printf("MinVal: %.2f, TargetMin: %.2f,  InputRange: %.2f, targetRange: %.2f, val: %d, out: %.2f\n", normalizer.inputMin, normalizer.targetMin, normalizer.inputRange, normalizer.targetRange, val, out)
+	return out
 }
