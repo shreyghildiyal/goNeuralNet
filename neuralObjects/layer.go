@@ -1,7 +1,6 @@
 package neuralObjects
 
 import (
-	"fmt"
 	"math/rand"
 
 	"github.com/shreyghildiyal/goNeuralNet/activation"
@@ -24,8 +23,8 @@ type NeuralLayer struct {
 
 }
 
-func (nl *NeuralLayer) PrintBiases() {
-	fmt.Println("Biases", nl.biases)
+func (nl *NeuralLayer) GetBiases() []float64 {
+	return nl.biases
 }
 
 func (nl *NeuralLayer) ApplyAndResetGradients(batchSize float64, rate float64) {
@@ -107,9 +106,13 @@ func NewNeuralLayer(nodeCount int, prevLayerNodeCount int, activationFunction ac
 		for j := 0; j < prevLayerNodeCount; j++ {
 			layer.weights[i][j] = rand.Float64()*0.1 - 0.05
 		}
-		layer.biases[i] = rand.Float64()
+		layer.biases[i] = rand.Float64()*0.1 - 0.05
 		// layer.nodes = append(layer.nodes, NewNode(prevLayerNodeCount))
 	}
 	// fmt.Println("New Layer created with weights", layer.weights)
 	return layer
+}
+
+func (nl *NeuralLayer) GetLatestOutputs() []float64 {
+	return nl.lastOutputs
 }

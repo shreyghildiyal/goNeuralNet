@@ -1,8 +1,6 @@
 package neuralObjects
 
 import (
-	"fmt"
-
 	"github.com/shreyghildiyal/goNeuralNet/activation"
 )
 
@@ -40,6 +38,10 @@ func (network *Network) GetLayer(i int) *NeuralLayer {
 	return &network.layers[i]
 }
 
+func (network *Network) GetLayerCount() int {
+	return len(network.layers)
+}
+
 func (network *Network) Train(images [][]float64, labels [][]float64, epochs, batchSize int) {
 
 	// for i := 0; i < 10; i++ {
@@ -47,7 +49,7 @@ func (network *Network) Train(images [][]float64, labels [][]float64, epochs, ba
 	// }
 
 	for i := 0; i < epochs; i++ {
-		fmt.Println("Epoch: ", i)
+		// fmt.Println("Epoch: ", i)
 		for j := 0; j < len(images); j += batchSize {
 			// fmt.Printf("Runningbatch with params epoch: %d | j: %d | batchSize: %d\n ", i, j, batchSize)
 			network.runBatch(images, labels, j, batchSize)

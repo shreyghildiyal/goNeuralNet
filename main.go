@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"time"
 
 	fileutils "github.com/shreyghildiyal/goNeuralNet/fileUtils"
 	"github.com/shreyghildiyal/goNeuralNet/neuralObjects"
@@ -15,22 +16,25 @@ func main() {
 
 	// load training data
 	labels, images := LoadTrainingData()
+	testLabels, testImages := LoadTestingData()
 
 	if len(labels) != len(images) {
 		fmt.Println("Label and image counts dont match. labels", len(labels), "images", len(images))
 		return
 	}
 
-	fmt.Println("Labels", labels[:10])
+	// fmt.Println("Labels", labels[:10])
 
 	// normalize labels
 	labelArr := utils.NormalizeLabels(labels, 10) // converts the labels into an array of ten float64 values. all except one are set to zero.
+	testLabelArr := utils.NormalizeLabels(testLabels, 10)
 	// for i := 0; i < 10; i++ {
 	// 	fmt.Println("LabelArr", i, labelArr[i])
 	// }
 
 	imageNormalizer := utils.NewImageNormalizer(0, 255, 0, 1)
 	normalizedImages := imageNormalizer.NormalizeImages(images) // sets the pixel value between 0 and 1
+	normalizedTestImages := imageNormalizer.NormalizeImages(testImages)
 
 	// diffImg := make([]float64, len(normalizedImages[0]))
 
@@ -43,24 +47,80 @@ func main() {
 	log.Println("Number of labels", len(labels))
 	log.Println("Number of images", len(images))
 
-	network := neuralObjects.NewNetwork([]int{len(images[0]), 8, 8, 8, len(labelArr[0])}, 0.2)
+	network := neuralObjects.NewNetwork([]int{len(images[0]), 80, 20, 15, len(labelArr[0])}, 0.2)
 
 	// fmt.Println("dipstick to check if training does something or not. Pretraining output", network.GetResult(normalizedImages[1]))
 
-	network.Train(normalizedImages, labelArr, 5, 200)
+	// preTestImgId1 := 1
+	// preTestImgId2 := 20
 
-	fmt.Println("dipstick to check if training does something or not. Posttrainng output", network.GetResult(normalizedImages[1]))
+	// fmt.Println("pre training getting the layer outputs of non input layers")
 
-	outputDiff := make([]float64, 10)
-	out1 := network.GetResult(normalizedImages[10])
-	out2 := network.GetResult(normalizedImages[0])
+	// printInnerLayers(network, normalizedImages, preTestImgId1, labels)
+	// printInnerLayers(network, normalizedImages, preTestImgId2, labels)
 
-	for i := range outputDiff {
-		outputDiff[i] = out1[i] - out2[i]
+	for i := 0; i < 50; i++ {
+		fmt.Println("Epoch", i)
+		epochStart := time.Now()
+		network.Train(normalizedImages, labelArr, 1, 200)
+		epochEnd := time.Now()
+
+		fmt.Println("epoch", i, "training time ", epochEnd.Sub(epochStart).Milliseconds(), "miliseconds")
+
+		matrixStart := time.Now()
+		predictionMatrix := make([][]int, 10)
+		for j := range predictionMatrix {
+			predictionMatrix[j] = make([]int, 10)
+
+		}
+
+		// outputSums := make([]float64, 10)
+		correctPredictions := 0
+		for j, img := range normalizedTestImages {
+			res := network.GetResult(img)
+			lable := testLabelArr[j]
+			resIndex := indexOfMax(res)
+			labelIndex := indexOfMax(lable)
+			predictionMatrix[resIndex][labelIndex]++
+			if resIndex == labelIndex {
+				correctPredictions++
+			}
+			// for j, value := range res {
+			// 	outputSums[j] += value
+			// }
+		}
+
+		fmt.Println("Accuracy", i, correctPredictions, len(normalizedTestImages))
+
+		fmt.Println("prediction matrix", predictionMatrix)
+		matrixEnd := time.Now()
+
+		fmt.Println("epoch", i, "matrix time ", matrixEnd.Sub(matrixStart).Milliseconds(), "miliseconds")
 	}
 
-	fmt.Println("output diff for images", outputDiff)
+	// fmt.Println("outputSums", outputSums)
+
+	// fmt.Println("dipstick to check if training does something or not. Posttrainng output", network.GetResult(normalizedImages[1]), "expected label", labels[1])
+
+	// outputDiff := make([]float64, 10)
+	// out1 := network.GetResult(normalizedImages[10])
+	// out2 := network.GetResult(normalizedImages[0])
+
+	// for i := range outputDiff {
+	// 	outputDiff[i] = out1[i] - out2[i]
+	// }
+
+	// fmt.Println("output diff for images", outputDiff)
 	// dipstick test
+
+	// testImgId1 := 1
+	// testImgId2 := 20
+	// _ = testImgId2
+	// fmt.Println("post training getting the layer outputs of non input layers")
+
+	// printInnerLayers(network, normalizedImages, testImgId1, labels)
+	// printInnerLayers(network, normalizedImages, testImgId2, labels)
+	// for i :=
 
 	// for i := 0; i < 20; i++ {
 	// 	res := network.GetResult(normalizedImages[i])
@@ -68,21 +128,66 @@ func main() {
 	// }
 
 	// dummy dipstick check to see if we see matches.
-	predictionCounts := make([]int, 10)
+	// predictionCounts := make([]int, 10)
 
-	for _, img := range normalizedImages {
-		res := network.GetResult(img)
-		prediction := utils.MaxIndex(res)
-		predictionCounts[prediction]++
-	}
+	// for _, img := range normalizedImages {
+	// 	res := network.GetResult(img)
+	// 	prediction := utils.MaxIndex(res)
+	// 	predictionCounts[prediction]++
+	// }
 
-	for i, count := range predictionCounts {
-		fmt.Printf("Digit %d: %d predictions\n", i, count)
-	}
+	// for i, count := range predictionCounts {
+	// 	fmt.Printf("Digit %d: %d predictions\n", i, count)
+	// }
+
+	// predictionMatrix := make([][]int, 10)
+	// for i := range predictionMatrix {
+	// 	predictionMatrix[i] = make([]int, 10)
+	// 	for j := range predictionMatrix[i] {
+	// 		predictionMatrix[i][j] = 0
+	// 	}
+	// }
+
+	// // outputSums := make([]float64, 10)
+
+	// for i, img := range normalizedImages {
+	// 	res := network.GetResult(img)
+	// 	lable := labelArr[i]
+	// 	resIndex := indexOfMax(res)
+	// 	labelIndex := indexOfMax(lable)
+	// 	predictionMatrix[resIndex][labelIndex]++
+	// 	// for j, value := range res {
+	// 	// 	outputSums[j] += value
+	// 	// }
+	// }
+
+	// fmt.Println("prediction matrix", predictionMatrix)
+	// fmt.Println("outputSums", outputSums)
 
 	// break the training data
 
-	network.GetOuputLayer().PrintBiases()
+	// network.GetOuputLayer().PrintBiases()
+}
+
+func indexOfMax(arr []float64) int {
+	resIndex := 0
+	for i := range arr {
+		if arr[i] > arr[resIndex] {
+			resIndex = i
+		}
+	}
+	return resIndex
+}
+
+func printInnerLayers(network neuralObjects.Network, normalizedImages [][]float64, testImgId int, labels []int) {
+	_ = network.GetResult(normalizedImages[testImgId])
+	// fmt.Println("Image 1 result", res1)
+	fmt.Println("imgId", testImgId)
+	fmt.Println("image lable1", labels[testImgId])
+	for i := 1; i < network.GetLayerCount(); i++ {
+		fmt.Println("layer outputs", i, network.GetLayer(i).GetLatestOutputs())
+		fmt.Println("layer biases", i, network.GetLayer(i).GetBiases())
+	}
 }
 
 // This function reads the training data for the data set. hardcoded for now
