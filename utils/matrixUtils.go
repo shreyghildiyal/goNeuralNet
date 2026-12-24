@@ -32,3 +32,12 @@ func AddVectors[N constraints.Float | constraints.Integer](vec1 []N, vec2 []N) (
 	}
 	return res, nil
 }
+
+func NewMatrix[N constraints.Float | constraints.Integer](rows, cols int) [][]N {
+	mat := make([][]N, rows)
+
+	for i := range mat {
+		mat[i] = make([]N, cols)
+	}
+	return mat
+}

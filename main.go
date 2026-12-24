@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"time"
 
 	fileutils "github.com/shreyghildiyal/goNeuralNet/fileUtils"
 	"github.com/shreyghildiyal/goNeuralNet/neuralObjects"
@@ -28,6 +27,7 @@ func main() {
 	// normalize labels
 	labelArr := utils.NormalizeLabels(labels, 10) // converts the labels into an array of ten float64 values. all except one are set to zero.
 	testLabelArr := utils.NormalizeLabels(testLabels, 10)
+	_ = testLabelArr
 	// for i := 0; i < 10; i++ {
 	// 	fmt.Println("LabelArr", i, labelArr[i])
 	// }
@@ -35,6 +35,7 @@ func main() {
 	imageNormalizer := utils.NewImageNormalizer(0, 255, 0, 1)
 	normalizedImages := imageNormalizer.NormalizeImages(images) // sets the pixel value between 0 and 1
 	normalizedTestImages := imageNormalizer.NormalizeImages(testImages)
+	_ = normalizedTestImages
 
 	// diffImg := make([]float64, len(normalizedImages[0]))
 
@@ -49,6 +50,15 @@ func main() {
 
 	network := neuralObjects.NewNetwork([]int{len(images[0]), 80, 20, 15, len(labelArr[0])}, 0.2)
 
+	trainConf := neuralObjects.TrainingConfigs{
+		MaxEpochs:         100,
+		BatchSize:         500,
+		ValidationSetSize: 10000,
+		Patience:          8,
+	}
+
+	_ = network.Train2(normalizedImages, labelArr, trainConf)
+
 	// fmt.Println("dipstick to check if training does something or not. Pretraining output", network.GetResult(normalizedImages[1]))
 
 	// preTestImgId1 := 1
@@ -59,44 +69,44 @@ func main() {
 	// printInnerLayers(network, normalizedImages, preTestImgId1, labels)
 	// printInnerLayers(network, normalizedImages, preTestImgId2, labels)
 
-	for i := 0; i < 50; i++ {
-		fmt.Println("Epoch", i)
-		epochStart := time.Now()
-		network.Train(normalizedImages, labelArr, 1, 200)
-		epochEnd := time.Now()
+	// for i := 0; i < 50; i++ {
+	// 	fmt.Println("Epoch", i)
+	// 	epochStart := time.Now()
+	// 	network.Train(normalizedImages, labelArr, 1, 200)
+	// 	epochEnd := time.Now()
 
-		fmt.Println("epoch", i, "training time ", epochEnd.Sub(epochStart).Milliseconds(), "miliseconds")
+	// 	fmt.Println("epoch", i, "training time ", epochEnd.Sub(epochStart).Milliseconds(), "miliseconds")
 
-		matrixStart := time.Now()
-		predictionMatrix := make([][]int, 10)
-		for j := range predictionMatrix {
-			predictionMatrix[j] = make([]int, 10)
+	// 	matrixStart := time.Now()
+	// 	predictionMatrix := make([][]int, 10)
+	// 	for j := range predictionMatrix {
+	// 		predictionMatrix[j] = make([]int, 10)
 
-		}
+	// 	}
 
-		// outputSums := make([]float64, 10)
-		correctPredictions := 0
-		for j, img := range normalizedTestImages {
-			res := network.GetResult(img)
-			lable := testLabelArr[j]
-			resIndex := indexOfMax(res)
-			labelIndex := indexOfMax(lable)
-			predictionMatrix[resIndex][labelIndex]++
-			if resIndex == labelIndex {
-				correctPredictions++
-			}
-			// for j, value := range res {
-			// 	outputSums[j] += value
-			// }
-		}
+	// 	// outputSums := make([]float64, 10)
+	// 	correctPredictions := 0
+	// 	for j, img := range normalizedTestImages {
+	// 		res := network.GetResult(img)
+	// 		lable := testLabelArr[j]
+	// 		resIndex := indexOfMax(res)
+	// 		labelIndex := indexOfMax(lable)
+	// 		predictionMatrix[resIndex][labelIndex]++
+	// 		if resIndex == labelIndex {
+	// 			correctPredictions++
+	// 		}
+	// 		// for j, value := range res {
+	// 		// 	outputSums[j] += value
+	// 		// }
+	// 	}
 
-		fmt.Println("Accuracy", i, correctPredictions, len(normalizedTestImages))
+	// 	fmt.Println("Accuracy", i, correctPredictions, len(normalizedTestImages))
 
-		fmt.Println("prediction matrix", predictionMatrix)
-		matrixEnd := time.Now()
+	// 	fmt.Println("prediction matrix", predictionMatrix)
+	// 	matrixEnd := time.Now()
 
-		fmt.Println("epoch", i, "matrix time ", matrixEnd.Sub(matrixStart).Milliseconds(), "miliseconds")
-	}
+	// 	fmt.Println("epoch", i, "matrix time ", matrixEnd.Sub(matrixStart).Milliseconds(), "miliseconds")
+	// }
 
 	// fmt.Println("outputSums", outputSums)
 

@@ -1,12 +1,24 @@
 package neuralObjects
 
 import (
+	"fmt"
+	"time"
+
 	"github.com/shreyghildiyal/goNeuralNet/activation"
+	"github.com/shreyghildiyal/goNeuralNet/utils"
 )
 
 type Network struct {
 	layers       []NeuralLayer
 	learningRate float64
+}
+
+type TrainingConfigs struct {
+	MaxEpochs int
+	BatchSize int
+	// PrintConfusionMatrix bool
+	ValidationSetSize int
+	Patience          int
 }
 
 func NewNetwork(layerCounts []int, learningRate float64) Network {
@@ -40,6 +52,87 @@ func (network *Network) GetLayer(i int) *NeuralLayer {
 
 func (network *Network) GetLayerCount() int {
 	return len(network.layers)
+}
+
+func (network *Network) Train2(images, labels [][]float64, trainingConf TrainingConfigs) error {
+	trainingStartStamp := time.Now()
+	if trainingConf.ValidationSetSize > len(images) {
+		return fmt.Errorf("The validation set size (%d) is larger than the total images (%d)", trainingConf.ValidationSetSize, len(images))
+	}
+
+	scrambledIndices := utils.PermutatedIndices(len(images))
+
+	trainingImages := utils.NewMatrix[float64](len(images)-trainingConf.ValidationSetSize, len(images[0]))
+	trainingLabels := utils.NewMatrix[float64](len(labels)-trainingConf.ValidationSetSize, len(labels[0]))
+
+	validationImages := utils.NewMatrix[float64](trainingConf.ValidationSetSize, len(images[0]))
+	validationLabels := utils.NewMatrix[float64](trainingConf.ValidationSetSize, len(labels[0]))
+
+	for i := 0; i < trainingConf.ValidationSetSize; i++ {
+		validationImages[i] = images[scrambledIndices[i]]
+		validationLabels[i] = labels[scrambledIndices[i]]
+	}
+
+	for index, i := 0, trainingConf.ValidationSetSize; i < len(scrambledIndices); i, index = i+1, index+1 {
+
+		trainingImages[index] = images[scrambledIndices[i]]
+		trainingLabels[index] = labels[scrambledIndices[i]]
+	}
+
+	bestAccuracy := 0.0
+	bestAccuracyEpoch := 0
+
+	for epoch := 0; epoch < trainingConf.MaxEpochs; epoch++ {
+		epochStartStamp := time.Now()
+		fmt.Println("Epoch", epoch)
+		// do training
+		for j := 0; j < len(trainingImages); j += trainingConf.BatchSize {
+			// fmt.Printf("Runningbatch with params epoch: %d | j: %d | batchSize: %d\n ", i, j, batchSize)
+			network.runBatch(trainingImages, trainingLabels, j, trainingConf.BatchSize)
+		}
+		epochTrainingEndTime := time.Now()
+		fmt.Println("Epoch", epoch, "trainig time", epochTrainingEndTime.Sub(epochStartStamp).Milliseconds(), "miliseconds")
+		// do validation
+		confusionMatrix := network.GetConfusionMatrix(validationImages, validationLabels)
+		correctPredictions := 0.0
+		for i := 0; i < len(labels[0]); i++ {
+			correctPredictions += float64(confusionMatrix[i][i])
+		}
+		accuracy := correctPredictions / float64(len(validationImages))
+		fmt.Println("Epoch:", epoch, "Accuracy:", accuracy)
+		if accuracy > bestAccuracy {
+			bestAccuracy = accuracy
+			bestAccuracyEpoch = epoch
+			// clone best network weights etc here. Not implemented yet
+		}
+		fmt.Println("best Epoch:", bestAccuracyEpoch, "bestAccuracy:", bestAccuracy)
+		epochEndTime := time.Now()
+		fmt.Println("Epoch ", epoch, "total time", epochEndTime.Sub(epochStartStamp).Milliseconds(), "miliseconds")
+
+		if epoch-bestAccuracyEpoch > trainingConf.Patience {
+			fmt.Println("The network seems to have platueued. Breaking at epoch", epoch)
+			break
+		}
+	}
+	trainingEndStamp := time.Now()
+	fmt.Println("Total Training Time: ", trainingEndStamp.Sub(trainingStartStamp).Milliseconds(), "miliseconds")
+	return nil
+}
+
+func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {
+	mat := make([][]int, len(labels[0]))
+	for i := range mat {
+		mat[i] = make([]int, len(labels[0]))
+	}
+
+	for i, img := range images {
+		expectedOutput := labels[i]
+		actualOutput := network.GetResult(img)
+		expectedOut := utils.MaxIndex(expectedOutput)
+		actualOut := utils.MaxIndex(actualOutput)
+		mat[expectedOut][actualOut]++
+	}
+	return mat
 }
 
 func (network *Network) Train(images [][]float64, labels [][]float64, epochs, batchSize int) {
