@@ -4,6 +4,7 @@ import (
 	"math/rand"
 
 	"github.com/shreyghildiyal/goNeuralNet/activation"
+	"github.com/shreyghildiyal/goNeuralNet/utils"
 )
 
 type NeuralLayer struct {
@@ -115,4 +116,18 @@ func NewNeuralLayer(nodeCount int, prevLayerNodeCount int, activationFunction ac
 
 func (nl *NeuralLayer) GetLatestOutputs() []float64 {
 	return nl.lastOutputs
+}
+
+func (nl *NeuralLayer) Clone() NeuralLayer {
+
+	newNl := NewNeuralLayer(len(nl.biases), len(nl.weights[0]), nl.activationFunction)
+
+	newNl.weights = utils.Copy2DArray(nl.weights)
+	copy(newNl.lastOutputs, nl.lastOutputs)
+	copy(newNl.biases, nl.biases)
+	copy(newNl.cumulativeWeightErrors, nl.cumulativeWeightErrors)
+	copy(newNl.currentWeightErrors, nl.currentWeightErrors)
+	copy(newNl.currentBiasErrors, nl.currentBiasErrors)
+	copy(newNl.cumulativeBiasErrors, nl.cumulativeBiasErrors)
+	return newNl
 }

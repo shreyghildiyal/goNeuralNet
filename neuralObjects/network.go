@@ -54,10 +54,10 @@ func (network *Network) GetLayerCount() int {
 	return len(network.layers)
 }
 
-func (network *Network) Train2(images, labels [][]float64, trainingConf TrainingConfigs) error {
+func (network *Network) Train2(images, labels [][]float64, trainingConf TrainingConfigs) (Network, error) {
 	trainingStartStamp := time.Now()
 	if trainingConf.ValidationSetSize > len(images) {
-		return fmt.Errorf("The validation set size (%d) is larger than the total images (%d)", trainingConf.ValidationSetSize, len(images))
+		return Network{}, fmt.Errorf("The validation set size (%d) is larger than the total images (%d)", trainingConf.ValidationSetSize, len(images))
 	}
 
 	scrambledIndices := utils.PermutatedIndices(len(images))
@@ -81,6 +81,7 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 
 	bestAccuracy := 0.0
 	bestAccuracyEpoch := 0
+	bestNetwork := network.Clone()
 
 	for epoch := 0; epoch < trainingConf.MaxEpochs; epoch++ {
 		epochStartStamp := time.Now()
@@ -100,10 +101,10 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 		}
 		accuracy := correctPredictions / float64(len(validationImages))
 		fmt.Println("Epoch:", epoch, "Accuracy:", accuracy)
-		if accuracy > bestAccuracy {
+		if accuracy > bestAccuracy || epoch == 0 {
 			bestAccuracy = accuracy
 			bestAccuracyEpoch = epoch
-			// clone best network weights etc here. Not implemented yet
+			bestNetwork = network.Clone()
 		}
 		fmt.Println("best Epoch:", bestAccuracyEpoch, "bestAccuracy:", bestAccuracy)
 		epochEndTime := time.Now()
@@ -116,7 +117,7 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 	}
 	trainingEndStamp := time.Now()
 	fmt.Println("Total Training Time: ", trainingEndStamp.Sub(trainingStartStamp).Milliseconds(), "miliseconds")
-	return nil
+	return bestNetwork, nil
 }
 
 func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {
@@ -133,24 +134,6 @@ func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {
 		mat[expectedOut][actualOut]++
 	}
 	return mat
-}
-
-func (network *Network) Train(images [][]float64, labels [][]float64, epochs, batchSize int) {
-
-	// for i := 0; i < 10; i++ {
-	// 	fmt.Println("LabelArr", i, labels[i])
-	// }
-
-	for i := 0; i < epochs; i++ {
-		// fmt.Println("Epoch: ", i)
-		for j := 0; j < len(images); j += batchSize {
-			// fmt.Printf("Runningbatch with params epoch: %d | j: %d | batchSize: %d\n ", i, j, batchSize)
-			network.runBatch(images, labels, j, batchSize)
-		}
-
-	}
-	// one batch runs through upto a certain number of input values before updating the network values
-
 }
 
 func (network *Network) runBatch(images [][]float64, labels [][]float64, startIndex, batchsize int) {
@@ -211,4 +194,18 @@ func (network *Network) GetResult(input []float64) []float64 {
 	result := make([]float64, len(network.layers[len(network.layers)-1].lastOutputs))
 	copy(result, network.layers[len(network.layers)-1].lastOutputs)
 	return result
+}
+
+func (network *Network) Clone() Network {
+	clonedLayers := make([]NeuralLayer, len(network.layers))
+
+	for i, layer := range network.layers {
+		clonedLayers[i] = layer.Clone()
+	}
+
+	newNetwork := Network{
+		layers:       clonedLayers,
+		learningRate: network.learningRate,
+	}
+	return newNetwork
 }
