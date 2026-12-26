@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package neuralnetwork.v1;
+
+option go_package = "your-module-path/neuralObjects";
+
+message Network {
+  double learning_rate = 1;
+  repeated Layer layers = 2;
+
+  InputConfig input_config = 3;
+  OutputConfig output_config = 4;
+}
+
+message Layer {
+  int32 layer_number = 1;
+  ActivationFunction activation_function = 2;
+
+  int32 node_count = 3;
+  int32 input_count = 4;
+
+  repeated double weights = 5 [packed = true];
+  repeated double biases = 6 [packed = true];
+}
+
+enum ActivationFunction {
+  ACTIVATION_FUNCTION_UNSPECIFIED = 0;
+  ACTIVATION_FUNCTION_FAST_SIGMOID = 1;
+  ACTIVATION_FUNCTION_RELU = 2;
+}
+
+message InputFeature {
+  string name = 1;
+  string unit = 2;
+  optional double expected_min = 3;
+  optional double expected_max = 4;
+}
+
+message InputConfig {
+  repeated InputFeature features = 1;
+}
+
+message OutputConfig {
+  OutputInterpretation interpretation = 1;
+  repeated string output_names = 2;
+}
+
+enum OutputInterpretation {
+  OUTPUT_INTERPRETATION_UNSPECIFIED = 0;
+  OUTPUT_INTERPRETATION_MULTICLASS = 1; // Use max index to select one class
+  OUTPUT_INTERPRETATION_MULTILABEL = 2; // Evaluate each output independently
+  OUTPUT_INTERPRETATION_CONTINUOUS = 3; // Each output is an independent continuous value
+}
