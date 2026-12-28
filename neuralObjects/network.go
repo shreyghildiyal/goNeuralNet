@@ -209,3 +209,14 @@ func (network *Network) Clone() Network {
 	}
 	return newNetwork
 }
+
+func (nn *Network) GetLearningRate() float64 {
+	return nn.learningRate
+}
+
+func LoadNetwork(layers []NeuralLayer, learningRate float64) *Network {
+	nn := Network{}
+	nn.layers = layers
+	nn.learningRate = learningRate
+	return &nn
+}

@@ -25,7 +25,9 @@ type NeuralLayer struct {
 }
 
 func (nl *NeuralLayer) GetBiases() []float64 {
-	return nl.biases
+	biases := make([]float64, len(nl.biases))
+	copy(biases, nl.biases)
+	return biases
 }
 
 func (nl *NeuralLayer) ApplyAndResetGradients(batchSize float64, rate float64) {
@@ -130,4 +132,20 @@ func (nl *NeuralLayer) Clone() NeuralLayer {
 	copy(newNl.currentBiasErrors, nl.currentBiasErrors)
 	copy(newNl.cumulativeBiasErrors, nl.cumulativeBiasErrors)
 	return newNl
+}
+
+func (nl *NeuralLayer) GetActivationFunction() activation.FunctionType {
+	return nl.activationFunction
+}
+
+func (nl *NeuralLayer) GetWeights() [][]float64 {
+	return utils.Copy2DArray(nl.weights)
+}
+
+func (nl *NeuralLayer) SetBiases(biases []float64) {
+	copy(nl.biases, biases)
+}
+
+func (nl *NeuralLayer) SetWeights(weights [][]float64) {
+	nl.weights = utils.Copy2DArray(weights)
 }

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package neuralnetwork.v1;
 
-option go_package = "your-module-path/neuralObjects";
+option go_package = "github.com/shreyghildiyal/goNeuralNet/protos/neuralnetwork/v1;nn_store";
 
 message Network {
   double learning_rate = 1;

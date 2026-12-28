@@ -6,6 +6,8 @@ import (
 	"io"
 	"log"
 	"os"
+
+	"github.com/shreyghildiyal/goNeuralNet/neuralObjects"
 )
 
 /*
@@ -123,4 +125,15 @@ func ReadLabels(filePath string) []int {
 	}
 
 	return labelsInt
+}
+
+func SaveNetwork(net *neuralObjects.Network, filePath string) error {
+
+	// get the data in the correct format from the network
+
+	// check if file exists , if not, create it
+
+	// write the data into the file
+
+	return nil
 }
