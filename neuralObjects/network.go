@@ -62,22 +62,11 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 
 	scrambledIndices := utils.PermutatedIndices(len(images))
 
-	trainingImages := utils.NewMatrix[float64](len(images)-trainingConf.ValidationSetSize, len(images[0]))
-	trainingLabels := utils.NewMatrix[float64](len(labels)-trainingConf.ValidationSetSize, len(labels[0]))
+	trainingImages := utils.GetSliceForIndices(images, scrambledIndices[trainingConf.ValidationSetSize:])
+	trainingLabels := utils.GetSliceForIndices(labels, scrambledIndices[trainingConf.ValidationSetSize:])
 
-	validationImages := utils.NewMatrix[float64](trainingConf.ValidationSetSize, len(images[0]))
-	validationLabels := utils.NewMatrix[float64](trainingConf.ValidationSetSize, len(labels[0]))
-
-	for i := 0; i < trainingConf.ValidationSetSize; i++ {
-		validationImages[i] = images[scrambledIndices[i]]
-		validationLabels[i] = labels[scrambledIndices[i]]
-	}
-
-	for index, i := 0, trainingConf.ValidationSetSize; i < len(scrambledIndices); i, index = i+1, index+1 {
-
-		trainingImages[index] = images[scrambledIndices[i]]
-		trainingLabels[index] = labels[scrambledIndices[i]]
-	}
+	validationImages := utils.GetSliceForIndices(images, scrambledIndices[0:trainingConf.ValidationSetSize])
+	validationLabels := utils.GetSliceForIndices(labels, scrambledIndices[0:trainingConf.ValidationSetSize])
 
 	bestAccuracy := 0.0
 	bestAccuracyEpoch := 0
@@ -95,11 +84,7 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 		fmt.Println("Epoch", epoch, "trainig time", epochTrainingEndTime.Sub(epochStartStamp).Milliseconds(), "miliseconds")
 		// do validation
 		confusionMatrix := network.GetConfusionMatrix(validationImages, validationLabels)
-		correctPredictions := 0.0
-		for i := 0; i < len(labels[0]); i++ {
-			correctPredictions += float64(confusionMatrix[i][i])
-		}
-		accuracy := correctPredictions / float64(len(validationImages))
+		accuracy := network.RunValidation(labels, confusionMatrix, validationImages)
 		fmt.Println("Epoch:", epoch, "Accuracy:", accuracy)
 		if accuracy > bestAccuracy || epoch == 0 {
 			bestAccuracy = accuracy
@@ -118,6 +103,16 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 	trainingEndStamp := time.Now()
 	fmt.Println("Total Training Time: ", trainingEndStamp.Sub(trainingStartStamp).Milliseconds(), "miliseconds")
 	return bestNetwork, nil
+}
+
+func (*Network) RunValidation(labels [][]float64, confusionMatrix [][]int, validationImages [][]float64) float64 {
+	correctPredictions := 0.0
+	for i := 0; i < len(labels[0]); i++ {
+		correctPredictions += float64(confusionMatrix[i][i])
+	}
+	accuracy := correctPredictions / float64(len(validationImages))
+
+	return accuracy
 }
 
 func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {

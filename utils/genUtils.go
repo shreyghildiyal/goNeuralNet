@@ -22,3 +22,19 @@ func Copy2DArray[N constraints.Float | constraints.Integer](arr [][]N) [][]N {
 	}
 	return newArr
 }
+
+/*
+	This is intended to use the scrabled indices from indicesArr to actually scramble the items in the arr and return the results.
+	The result will have same number of elements as indicesArr.
+	This doesnt do a deepcopy for each row, so there is a use case for editing the entries of the result, it can have unintended consequences
+*/
+func GetSliceForIndices[N constraints.Float | constraints.Integer](arr [][]N, indicesArr []int) [][]N {
+
+	newSlice := make([][]N, len(indicesArr))
+
+	for i := range newSlice {
+		newSlice[i] = arr[indicesArr[i]]
+	}
+
+	return newSlice
+}

@@ -29,22 +29,11 @@ func main() {
 	labelArr := utils.NormalizeLabels(labels, 10) // converts the labels into an array of ten float64 values. all except one are set to zero.
 	testLabelArr := utils.NormalizeLabels(testLabels, 10)
 	_ = testLabelArr
-	// for i := 0; i < 10; i++ {
-	// 	fmt.Println("LabelArr", i, labelArr[i])
-	// }
 
+	// normalize images
 	imageNormalizer := utils.NewImageNormalizer(0, 255, 0, 1)
 	normalizedImages := imageNormalizer.NormalizeImages(images) // sets the pixel value between 0 and 1
 	normalizedTestImages := imageNormalizer.NormalizeImages(testImages)
-	_ = normalizedTestImages
-
-	// diffImg := make([]float64, len(normalizedImages[0]))
-
-	// for i := range normalizedImages[0] {
-	// 	diffImg[i] = normalizedImages[0][i] - normalizedImages[1][i]
-	// }
-
-	// fmt.Println("IMageDIff", diffImg)
 
 	log.Println("Number of labels", len(labels))
 	log.Println("Number of images", len(images))
@@ -52,7 +41,7 @@ func main() {
 	network := neuralObjects.NewNetwork([]int{len(images[0]), 80, 20, 15, len(labelArr[0])}, 0.5)
 
 	trainConf := neuralObjects.TrainingConfigs{
-		MaxEpochs:         5,
+		MaxEpochs:         20,
 		BatchSize:         500,
 		ValidationSetSize: 10000,
 		Patience:          8,
