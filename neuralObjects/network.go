@@ -5,8 +5,35 @@ import (
 	"time"
 
 	"github.com/shreyghildiyal/goNeuralNet/activation"
+	evalutils "github.com/shreyghildiyal/goNeuralNet/evaluation_utils"
 	"github.com/shreyghildiyal/goNeuralNet/utils"
 )
+
+type EvaluationMethod int
+
+const (
+	ArgMaxAccuracy EvaluationMethod = iota
+	MicroF1
+	MacroF1
+	ExactMatch
+	HammingLoss
+	MAE
+	MSE
+	RMSE
+	R2
+)
+
+type OptimizationDirection int
+
+const (
+	Maximize OptimizationDirection = iota
+	Minimize
+)
+
+type EvaluationConfig struct {
+	Method    EvaluationMethod
+	Threshold float64
+}
 
 type Network struct {
 	layers       []NeuralLayer
@@ -14,11 +41,11 @@ type Network struct {
 }
 
 type TrainingConfigs struct {
-	MaxEpochs int
-	BatchSize int
-	// PrintConfusionMatrix bool
+	MaxEpochs         int
+	BatchSize         int
 	ValidationSetSize int
 	Patience          int
+	EvaluationConf    EvaluationConfig
 }
 
 func NewNetwork(layerCounts []int, learningRate float64) Network {
@@ -68,8 +95,8 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 	validationImages := utils.GetSliceForIndices(images, scrambledIndices[0:trainingConf.ValidationSetSize])
 	validationLabels := utils.GetSliceForIndices(labels, scrambledIndices[0:trainingConf.ValidationSetSize])
 
-	bestAccuracy := 0.0
-	bestAccuracyEpoch := 0
+	bestScore := 0.0
+	bestEpoch := 0
 	bestNetwork := network.Clone()
 
 	for epoch := 0; epoch < trainingConf.MaxEpochs; epoch++ {
@@ -83,19 +110,22 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 		epochTrainingEndTime := time.Now()
 		fmt.Println("Epoch", epoch, "trainig time", epochTrainingEndTime.Sub(epochStartStamp).Milliseconds(), "miliseconds")
 		// do validation
-		confusionMatrix := network.GetConfusionMatrix(validationImages, validationLabels)
-		accuracy := network.RunValidation(labels, confusionMatrix, validationImages)
-		fmt.Println("Epoch:", epoch, "Accuracy:", accuracy)
-		if accuracy > bestAccuracy || epoch == 0 {
-			bestAccuracy = accuracy
-			bestAccuracyEpoch = epoch
+		// confusionMatrix := network.GetConfusionMatrix(validationImages, validationLabels)
+		score, err := network.GetValidationScore(validationImages, validationLabels, trainingConf.EvaluationConf)
+		if err != nil {
+			return Network{}, err
+		}
+		fmt.Println("Epoch:", epoch, "Accuracy:", score)
+		if score > bestScore || epoch == 0 {
+			bestScore = score
+			bestEpoch = epoch
 			bestNetwork = network.Clone()
 		}
-		fmt.Println("best Epoch:", bestAccuracyEpoch, "bestAccuracy:", bestAccuracy)
+		fmt.Println("best Epoch:", bestEpoch, "bestAccuracy:", bestScore)
 		epochEndTime := time.Now()
 		fmt.Println("Epoch ", epoch, "total time", epochEndTime.Sub(epochStartStamp).Milliseconds(), "miliseconds")
 
-		if epoch-bestAccuracyEpoch > trainingConf.Patience {
+		if epoch-bestEpoch > trainingConf.Patience {
 			fmt.Println("The network seems to have platueued. Breaking at epoch", epoch)
 			break
 		}
@@ -105,14 +135,15 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 	return bestNetwork, nil
 }
 
-func (*Network) RunValidation(labels [][]float64, confusionMatrix [][]int, validationImages [][]float64) float64 {
-	correctPredictions := 0.0
-	for i := 0; i < len(labels[0]); i++ {
-		correctPredictions += float64(confusionMatrix[i][i])
-	}
-	accuracy := correctPredictions / float64(len(validationImages))
+func (nn *Network) GetValidationScore(images, labels [][]float64, evalConf EvaluationConfig) (float64, error) {
 
-	return accuracy
+	switch evalConf.Method {
+	case ArgMaxAccuracy:
+		return evalutils.GetArgmaxAccuracy(images, labels, nn), nil
+	default:
+		return 0, fmt.Errorf("Unsupported evaluation method %d", evalConf.Method)
+	}
+
 }
 
 func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {

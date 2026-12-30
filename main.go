@@ -45,6 +45,10 @@ func main() {
 		BatchSize:         500,
 		ValidationSetSize: 10000,
 		Patience:          8,
+		EvaluationConf: neuralObjects.EvaluationConfig{
+			Method:    neuralObjects.ArgMaxAccuracy,
+			Threshold: 0, // not relevant for argmax accuracy
+		},
 	}
 
 	fmt.Println("test data high level", len(normalizedTestImages), len(testLabelArr))
@@ -82,9 +86,12 @@ func main() {
 	}
 
 	loadedNetwork, err := storage.DeserializeNetwork(loadedObj)
+	if err != nil {
+		fmt.Println("Error deserialising the NN", err)
+	}
 
 	for i := 0; i < 20; i++ {
-		fmt.Println("Testing against loaded network")
+		// fmt.Println("Testing against loaded network")
 		img := normalizedTestImages[i]
 		out1 := trainedNetwork.GetResult(img)
 		out2 := loadedNetwork.GetResult(img)
