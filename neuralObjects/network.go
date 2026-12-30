@@ -31,8 +31,9 @@ const (
 )
 
 type EvaluationConfig struct {
-	Method    EvaluationMethod
-	Threshold float64
+	Method        EvaluationMethod
+	Threshold     float64
+	MaximizeScore bool
 }
 
 type Network struct {
@@ -116,7 +117,7 @@ func (network *Network) Train2(images, labels [][]float64, trainingConf Training
 			return Network{}, err
 		}
 		fmt.Println("Epoch:", epoch, "Accuracy:", score)
-		if score > bestScore || epoch == 0 {
+		if (score > bestScore && trainingConf.EvaluationConf.MaximizeScore) || (score < bestScore && !trainingConf.EvaluationConf.MaximizeScore) || epoch == 0 {
 			bestScore = score
 			bestEpoch = epoch
 			bestNetwork = network.Clone()
@@ -144,22 +145,6 @@ func (nn *Network) GetValidationScore(images, labels [][]float64, evalConf Evalu
 		return 0, fmt.Errorf("Unsupported evaluation method %d", evalConf.Method)
 	}
 
-}
-
-func (network *Network) GetConfusionMatrix(images, labels [][]float64) [][]int {
-	mat := make([][]int, len(labels[0]))
-	for i := range mat {
-		mat[i] = make([]int, len(labels[0]))
-	}
-
-	for i, img := range images {
-		expectedOutput := labels[i]
-		actualOutput := network.GetResult(img)
-		expectedOut := utils.MaxIndex(expectedOutput)
-		actualOut := utils.MaxIndex(actualOutput)
-		mat[expectedOut][actualOut]++
-	}
-	return mat
 }
 
 func (network *Network) runBatch(images [][]float64, labels [][]float64, startIndex, batchsize int) {

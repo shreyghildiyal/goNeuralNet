@@ -31,8 +31,8 @@ func GenerateConfusionMatrix(images, labels [][]float64, network EvalNetwork) []
 	for i, img := range images {
 		expectedOutput := labels[i]
 		actualOutput := network.GetResult(img)
-		expectedOut := utils.MaxIndex(expectedOutput)
-		actualOut := utils.MaxIndex(actualOutput)
+		expectedOut := utils.ArgMax(expectedOutput)
+		actualOut := utils.ArgMax(actualOutput)
 		mat[expectedOut][actualOut]++
 	}
 	return mat

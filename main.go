@@ -46,8 +46,9 @@ func main() {
 		ValidationSetSize: 10000,
 		Patience:          8,
 		EvaluationConf: neuralObjects.EvaluationConfig{
-			Method:    neuralObjects.ArgMaxAccuracy,
-			Threshold: 0, // not relevant for argmax accuracy
+			Method:        neuralObjects.ArgMaxAccuracy,
+			Threshold:     0, // not relevant for argmax accuracy
+			MaximizeScore: true,
 		},
 	}
 
@@ -63,8 +64,8 @@ func main() {
 
 	for i, img := range normalizedTestImages {
 		res := trainedNetwork.GetResult(img)
-		testLabel := utils.MaxIndex(testLabelArr[i])
-		predicted := utils.MaxIndex(res)
+		testLabel := utils.ArgMax(testLabelArr[i])
+		predicted := utils.ArgMax(res)
 		if testLabel == predicted {
 			matches++
 		}

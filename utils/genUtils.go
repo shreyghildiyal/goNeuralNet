@@ -2,7 +2,7 @@ package utils
 
 import "golang.org/x/exp/constraints"
 
-func MaxIndex(slice []float64) int {
+func ArgMax(slice []float64) int {
 	bestIndex := 0
 
 	for i, val := range slice {
