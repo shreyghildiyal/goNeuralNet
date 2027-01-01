@@ -4,7 +4,7 @@ type EvalNetwork interface {
 	GetResult(input []float64) []float64
 }
 
-func GetPredictionMatches(images, labels [][]float64, network EvalNetwork, activationThreshold float64) (tn uint16, tp uint16, fp uint16, fn uint16) {
+func GetPredictionMatches(images, labels [][]float64, network EvalNetwork, activationThreshold float64) (tn uint32, tp uint32, fp uint32, fn uint32) {
 	tn = 0
 	tp = 0
 	fp = 0

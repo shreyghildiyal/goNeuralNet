@@ -152,9 +152,11 @@ func (network *Network) runBatch(images [][]float64, labels [][]float64, startIn
 	// create an array to hold the total errors we see
 	// errArr := make([]float64, len(network.layers[len(network.layers)-1].weights))
 
+	processedCount := 0
 	for i := 0; i < batchsize && startIndex+i < len(images); i++ {
 		network.forwardPass(images[startIndex+i])
 		network.backPropagate(labels[startIndex+i])
+		processedCount++
 		// if i%100 == 0
 
 		// if startIndex+i == 101 { // Just print for the first image of the batch
@@ -165,7 +167,7 @@ func (network *Network) runBatch(images [][]float64, labels [][]float64, startIn
 	}
 
 	for i := 1; i < len(network.layers); i++ {
-		network.layers[i].ApplyAndResetGradients(float64(batchsize), network.learningRate)
+		network.layers[i].ApplyAndResetGradients(float64(processedCount), network.learningRate)
 	}
 }
 

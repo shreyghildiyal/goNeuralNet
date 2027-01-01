@@ -127,8 +127,10 @@ func (nl *NeuralLayer) Clone() NeuralLayer {
 	newNl.weights = utils.Copy2DArray(nl.weights)
 	copy(newNl.lastOutputs, nl.lastOutputs)
 	copy(newNl.biases, nl.biases)
-	copy(newNl.cumulativeWeightErrors, nl.cumulativeWeightErrors)
-	copy(newNl.currentWeightErrors, nl.currentWeightErrors)
+
+	newNl.cumulativeWeightErrors = utils.Copy2DArray(nl.cumulativeWeightErrors)
+	newNl.currentWeightErrors = utils.Copy2DArray(nl.currentWeightErrors)
+
 	copy(newNl.currentBiasErrors, nl.currentBiasErrors)
 	copy(newNl.cumulativeBiasErrors, nl.cumulativeBiasErrors)
 	return newNl
