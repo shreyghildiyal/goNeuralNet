@@ -1,19 +1,19 @@
 package fileutils
 
 import (
+	"bufio"
 	"encoding/binary"
 	"fmt"
 	"io"
 	"log"
 	"os"
-
-	"github.com/shreyghildiyal/goNeuralNet/neuralObjects"
+	"strings"
 )
 
 /*
 This function reads the images provided in files such as train-images-idx3-ubyte and t10k-images-idx3-ubyte. standard neural network datasets
 */
-func ReadImages(filePath string) [][]int {
+func ReadMNISTImages(filePath string) [][]int {
 	f, err := os.OpenFile(filePath, os.O_RDONLY, os.ModeTemporary)
 	if err != nil {
 		panic(err)
@@ -84,7 +84,7 @@ func ReadImages(filePath string) [][]int {
 	return images
 }
 
-func ReadLabels(filePath string) []int {
+func ReadMNISTLabels(filePath string) []int {
 	f, err := os.OpenFile(filePath, os.O_RDONLY, os.ModeTemporary)
 	if err != nil {
 		panic(err)
@@ -127,13 +127,37 @@ func ReadLabels(filePath string) []int {
 	return labelsInt
 }
 
-func SaveNetwork(net *neuralObjects.Network, filePath string) error {
+func ReadArffFile(filePath string, featureCount, labelCount int) ([]string, []string, [][]float64, [][]float64) {
 
-	// get the data in the correct format from the network
+	f, err := os.OpenFile(filePath, os.O_RDONLY, os.ModeTemporary)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
 
-	// check if file exists , if not, create it
+	scanner := bufio.NewScanner(f)
 
-	// write the data into the file
+	features := [][]float64{}
+	featureNames := []string{}
+	labels := [][]float64{}
+	labelNames := []string{}
 
-	return nil
+	// line := scanner.Text()
+	// fmt.Println("Reading dataset ", line)
+
+	dataStarted := false
+	for scanner.Scan() {
+		line := scanner.Text()
+		if !dataStarted {
+			if strings.Compare(line, "@data") == 0 {
+				dataStarted = true
+			} else if strings.HasPrefix(line, "@relation") {
+				fmt.Println("Reading dataset ", line)
+			} else if strings.HasPrefix(line, "@attribute") {
+				strings.Split(line, " ")
+			}
+		}
+	}
+
+	return featureNames, labelNames, features, labels
 }

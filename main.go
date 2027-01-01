@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strings"
 
 	evalutils "github.com/shreyghildiyal/goNeuralNet/evaluation_utils"
 	fileutils "github.com/shreyghildiyal/goNeuralNet/fileUtils"
@@ -14,14 +15,27 @@ import (
 func main() {
 	fmt.Println("Hello World")
 
-	RunMNISTTraining(false)
+	runType := "MNIST"
 
+	if strings.Compare(runType, "MNIST") == 0 {
+		RunMNISTTraining(false)
+	} else if strings.Compare(runType, "Yeast") == 0 {
+
+	}
+
+}
+
+func RunYeastTraining(storeNN bool) {
+	// labels, images := LoadYeastTrainingData()
+	// testLabels, testImages := LoadYeastTestingData()
 }
 
 func RunMNISTTraining(storeNN bool) {
 
-	labels, images := LoadMNISTTrainingData()
-	testLabels, testImages := LoadMNISTTestingData()
+	labels := fileutils.ReadMNISTLabels("datasets/train-labels.idx1-ubyte")
+	images := fileutils.ReadMNISTImages("datasets/train-images.idx3-ubyte")
+	testLabels := fileutils.ReadMNISTLabels("datasets/t10k-labels.idx1-ubyte")
+	testImages := fileutils.ReadMNISTImages("datasets/t10k-images.idx3-ubyte")
 
 	if len(labels) != len(images) {
 		fmt.Println("Training Label and image counts dont match. labels", len(labels), "images", len(images))
@@ -74,20 +88,4 @@ func RunMNISTTraining(storeNN bool) {
 		}
 	}
 
-}
-
-// This function reads the training data for the data set. hardcoded for now
-func LoadMNISTTrainingData() ([]int, [][]int) {
-	labels := fileutils.ReadLabels("datasets/train-labels.idx1-ubyte")
-	images := fileutils.ReadImages("datasets/train-images.idx3-ubyte")
-
-	return labels, images
-}
-
-// This function reads the test data for the data set. hardcoded for now
-func LoadMNISTTestingData() ([]int, [][]int) {
-	labels := fileutils.ReadLabels("datasets/t10k-labels.idx1-ubyte")
-	images := fileutils.ReadImages("datasets/t10k-images.idx3-ubyte")
-
-	return labels, images
 }
