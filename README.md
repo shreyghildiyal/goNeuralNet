@@ -1,6 +1,6 @@
 # goNeuralNet
 
-A feed-forward neural network implementation written in Go from scratch, currently focused on training, evaluating, and serializing models for MNIST handwritten digit recognition (with early scaffolding for ARFF multi-label datasets).
+A feed-forward neural network implementation written in Go from scratch, currently focused on training, evaluating, and serializing models. It uses the handwritten digit recognition dataset as the POC. Some early scaffolding for ARFF multi-label datasets is being built.
 
 ## Features
 

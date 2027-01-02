@@ -7,13 +7,6 @@ Tracking bugs, architectural gaps, and technical debt identified during codebase
 ## Correctness Bugs
 
 
-
-### 3. Partial final mini-batch gradient scaling
-- **Location:** `neuralObjects/network.go` (`Train2` / `runBatch`, lines 107–110, 150–170)
-- **Details:** `runBatch` divides accumulated gradients by `float64(batchsize)` (line 168) even when the last batch of an epoch contains fewer than `batchsize` samples (`len(images) - startIndex < batchsize`).
-- **Fix:** Divide by the actual number of samples processed in the batch.
-- **Status:** Open
-
 ---
 
 ## Architecture & Design Gaps
